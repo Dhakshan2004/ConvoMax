@@ -1,0 +1,714 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ConvoMax — Active Meeting Room</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="52dcd2c54742f929===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-base': '#0D071B',
+        'midnight-elevated': '#140B29',
+        'violet-glass': '#2A1556',
+        'violet-surface': '#1F1634',
+        'violet-surface-high': '#342B4B',
+        'electric-violet': '#7C3AED',
+        'royal-purple': '#A855F7',
+        'lavender-glow': '#C084FC',
+        'soft-lilac': '#E9D5FF',
+        'milk-white': '#F8F7FC',
+        'lavender-gray': '#B8A9D9',
+        'crimson-end': '#E11D48',
+        'on-crimson': '#FFFFFF',
+        'primary': '#7C3AED',
+        'on-primary': '#FFFFFF',
+        'surface': '#0D071B',
+        'surface-container': '#140B29',
+        'surface-container-high': '#1F1634',
+        'on-surface': '#F8F7FC',
+        'on-surface-variant': '#B8A9D9',
+        'outline': '#4B4262',
+        'success': '#34D399',
+        'on-success': '#052E16',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+        'speaker-pulse': '1600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'speaker-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'speaker-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .bg-convomax-room {
+      background: radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.18), transparent 55%),
+                  linear-gradient(180deg, #0D071B 0%, #140B29 100%);
+    }
+    .glass-panel {
+      background: rgba(42, 21, 86, 0.45);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+    }
+    .active-speaker-ring {
+      border: 2px solid #C084FC;
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.35);
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.9); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translateY(-220px) scale(1.25); opacity: 0; }
+    }
+    .reaction-float {
+      animation: floatUp 1.8s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-midnight-base text-milk-white font-body antialiased selection:bg-electric-violet selection:text-on-primary">
+  <div class="min-h-screen bg-convomax-room flex flex-col relative overflow-hidden">
+
+    <!-- Slim & Transparent Top Bar -->
+    <header class="z-20 px-gutter-md sm:px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-electric-violet via-electric-violet to-royal-purple flex items-center justify-center">
+            <svg class="w-4 h-4 text-on-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14v-4z"></path>
+              <rect x="3" y="6" width="12" height="12" rx="3"></rect>
+            </svg>
+          </span>
+          <span class="font-headline text-title-md text-milk-white">ConvoMax</span>
+        </div>
+
+        <button id="copyRoomBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-panel text-soft-lilac font-label text-label-sm hover:border-lavender-glow transition-colors duration-state-change">
+          <span class="tabular-nums" id="roomCodeLabel">cmax-849-k2m</span>
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+        </button>
+
+        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-surface/80 border border-royal-purple/20">
+          <span class="w-2 h-2 rounded-full bg-crimson-end"></span>
+          <span id="meetingTimer" class="font-label text-label-sm text-milk-white tabular-nums">04:18</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <!-- Connection Quality -->
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-violet-surface/70 border border-royal-purple/20" title="Connection Excellent">
+          <span class="flex items-end gap-0.5 h-3" aria-hidden="true">
+            <span class="w-1 h-1.5 bg-success rounded-full"></span>
+            <span class="w-1 h-2 bg-success rounded-full"></span>
+            <span class="w-1 h-3 bg-success rounded-full"></span>
+          </span>
+          <span class="font-label text-label-sm text-lavender-gray">HD</span>
+        </div>
+
+        <!-- Layout Switcher -->
+        <div class="flex items-center p-1 rounded-full glass-panel">
+          <button id="gridLayoutBtn" type="button" class="px-3 py-1 rounded-full bg-electric-violet text-on-primary font-label text-label-sm transition-colors duration-state-change">Grid</button>
+          <button id="spotlightLayoutBtn" type="button" class="px-3 py-1 rounded-full text-lavender-gray hover:text-milk-white font-label text-label-sm transition-colors duration-state-change">Spotlight</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Stage + Collapsible Right Drawer -->
+    <div class="flex-1 flex gap-gutter-md px-gutter-md sm:px-gutter-lg pb-24 min-h-0">
+
+      <!-- Video Stage -->
+      <main id="videoStage" class="flex-1 flex flex-col gap-gutter-md justify-center">
+
+        <!-- Screen Share Presentation Banner (hidden unless Screen Share active) -->
+        <div id="screenShareStage" hidden class="rounded-xl glass-panel p-gutter-md flex flex-col gap-gutter-sm border border-lavender-glow/50">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-lavender-glow text-title-md" aria-hidden="true">present_to_all</span>
+              <span class="font-label text-label-md text-milk-white">You are sharing your screen — Q1_Design_Tokens.fig</span>
+            </div>
+            <button id="stopShareBtn" type="button" class="px-3 py-1 rounded-full bg-crimson-end text-on-crimson font-label text-label-sm">Stop Sharing</button>
+          </div>
+          <div class="aspect-video max-h-[380px] w-full rounded-lg bg-midnight-base border border-royal-purple/25 p-gutter-lg flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-lg text-soft-lilac">ConvoMax Design System v2.4</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-electric-violet/30 text-lavender-glow font-label text-label-sm">Live Canvas</span>
+            </div>
+            <div class="grid grid-cols-3 gap-gutter-md my-auto">
+              <div class="p-gutter-md rounded-lg bg-violet-surface border border-royal-purple/25">
+                <p class="font-label text-label-sm text-lavender-gray">Background</p>
+                <p class="font-title text-title-md text-milk-white">Midnight Violet</p>
+              </div>
+              <div class="p-gutter-md rounded-lg bg-violet-surface border border-royal-purple/25">
+                <p class="font-label text-label-sm text-lavender-gray">Accent</p>
+                <p class="font-title text-title-md text-lavender-glow">Electric Purple</p>
+              </div>
+              <div class="p-gutter-md rounded-lg bg-violet-surface border border-royal-purple/25">
+                <p class="font-label text-label-sm text-lavender-gray">Typography</p>
+                <p class="font-title text-title-md text-milk-white">Poppins</p>
+              </div>
+            </div>
+            <p class="font-body text-body-md text-lavender-gray">Shared by Maya Chen • 1080p 60fps</p>
+          </div>
+        </div>
+
+        <!-- Responsive Participant Grid -->
+        <div id="participantGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+
+          <!-- Tile 1: You (Maya Chen) -->
+          <article class="participant-tile relative aspect-video rounded-xl overflow-hidden bg-violet-surface border border-royal-purple/25 flex items-center justify-center group" data-name="Maya Chen">
+            <video id="roomLocalVideo" autoplay muted playsinline class="w-full h-full object-cover hidden"></video>
+            <img id="roomLocalAvatar" src="https://lh3.googleusercontent.com/aida/ALJJyrAAIls1Uk8jqm9rOvTReH_NkkdfxJr63Oox0fBMoezBdz7D1IKWQ6DLC15mXZaSTmToo93y3MXkgCsv6XzKRKjXialyVMP7JgVrMcx75pRBaO7rdjD-gDMPJw3nHpXJu4PvwAcIZgN6ouYW6qFahzeHQk-F2T-oCdIQBE4MJnlrY91qGf1IUYH89jC5-ALSXQfL-C3si-h-WsWqe4GujL0AJ9imWqO-JSVYOjNTOl5Gzz5HYdMP" alt="Maya Chen" class="w-full h-full object-cover" data-stitch-original-src="ee5d56f3584b7b60===../../images/avatar_maya.jpg">
+            <div class="absolute inset-0 bg-gradient-to-t from-midnight-base/80 via-transparent to-transparent pointer-events-none"></div>
+            <div id="myHandBadge" hidden class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-warning text-on-warning font-label text-label-sm flex items-center gap-1">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">front_hand</span>
+              <span>Hand Raised</span>
+            </div>
+            <button type="button" onclick="pinParticipant(&#39;Maya Chen&#39;)" aria-label="Pin Maya Chen" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-midnight-base/70 text-milk-white opacity-0 group-hover:opacity-100 transition-opacity duration-state-change flex items-center justify-center">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">push_pin</span>
+            </button>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-midnight-base/80">
+                <span class="font-label text-label-sm text-milk-white">Maya Chen (You)</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-electric-violet/40 text-soft-lilac font-label text-label-sm">Host</span>
+              </div>
+              <span id="roomMyMicBadge" class="w-7 h-7 rounded-full bg-midnight-base/80 flex items-center justify-center text-milk-white">
+                <span id="roomMyMicIcon" class="material-symbols-outlined text-body-md" aria-hidden="true">mic</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Tile 2: Liam Brooks (Active Speaker) -->
+          <article class="participant-tile relative aspect-video rounded-xl overflow-hidden bg-violet-surface active-speaker-ring flex items-center justify-center group" data-name="Liam Brooks">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC5M36CU5AtVr7e7e8xf5gMKd9VtkgJZ-bvANP5Li9T6aDc0wh51nnfRvRYW2Ah-m3ltg_tXKNvmDFjHK-gVqrdnfrmJU2uXXAvzkp08B1975hUZt3OGO-cHkP3dyroYtAir8ssgaz4ARJlgCmITr5t8ajx0aAVW11T8Ws_hknw2a7tOWEBi01wZpudp3QE2aQEvA_0udk6_yUqbop7Mgh1tfLCaZ04r47XOvFeuq-0M_OzIcM" alt="Liam Brooks" class="w-full h-full object-cover" data-stitch-original-src="e0a3954283c7be62===../../images/avatar_liam.jpg">
+            <div class="absolute inset-0 bg-gradient-to-t from-midnight-base/80 via-transparent to-transparent pointer-events-none"></div>
+            <button type="button" onclick="pinParticipant(&#39;Liam Brooks&#39;)" aria-label="Pin Liam Brooks" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-midnight-base/70 text-milk-white opacity-0 group-hover:opacity-100 transition-opacity duration-state-change flex items-center justify-center">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">push_pin</span>
+            </button>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-midnight-base/80">
+                <span class="font-label text-label-sm text-milk-white">Liam Brooks</span>
+              </div>
+              <span class="px-2 py-1 rounded-full bg-electric-violet/80 flex items-end gap-0.5 h-6" aria-label="Speaking">
+                <span class="w-0.5 h-2 bg-milk-white rounded-full"></span>
+                <span class="w-0.5 h-3.5 bg-milk-white rounded-full"></span>
+                <span class="w-0.5 h-2.5 bg-milk-white rounded-full"></span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Tile 3: Elena Rostova -->
+          <article class="participant-tile relative aspect-video rounded-xl overflow-hidden bg-violet-surface border border-royal-purple/25 flex items-center justify-center group" data-name="Elena Rostova">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCb0XSCyP_sUJpmb5wOCp3PuMoLy-N5VBDfZfkFmtlWSawUuWMdeE0aN0i-fAnrHq4ayMW9Fr-zgQE0wVuQAWOIY10e4fwUN6UXPTxDr3rcg5qKPo362jNsAo8ZCR9HlH5-scUnVDELz0HE7ITF3VbiiTqFjqPS7Tci4LyZRQdqgZjPV-gicfBGVWUpKvbMKKpqxB_PXDV58ECVnX4OxNuMdTdRSm90N3LGOK5FvKGOVf9ITjCHmQ" alt="Elena Rostova" class="w-full h-full object-cover" data-stitch-original-src="9bb9e11bca75c8d9===../../images/avatar_elena.jpg">
+            <div class="absolute inset-0 bg-gradient-to-t from-midnight-base/80 via-transparent to-transparent pointer-events-none"></div>
+            <button type="button" onclick="pinParticipant(&#39;Elena Rostova&#39;)" aria-label="Pin Elena Rostova" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-midnight-base/70 text-milk-white opacity-0 group-hover:opacity-100 transition-opacity duration-state-change flex items-center justify-center">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">push_pin</span>
+            </button>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-midnight-base/80 font-label text-label-sm text-milk-white">Elena Rostova</span>
+              <span class="w-7 h-7 rounded-full bg-midnight-base/80 flex items-center justify-center text-milk-white">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">mic</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Tile 4: Marcus Vance -->
+          <article class="participant-tile relative aspect-video rounded-xl overflow-hidden bg-violet-surface border border-royal-purple/25 flex items-center justify-center group" data-name="Marcus Vance">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBb83PLaqT0Ki8PhOhb4L0ZbimctZhHEWxOZSbBSj1dRYpBHJathCZ1QXBkl6LLNtlGrRyeAtnrQiN8Rc4debO8dP_bzl-s-BCvkZeAADvbhc4h0j91kFTUKsbnXSkTGxtKQf3gmvx4yLF_TSR5MzpmaRCPeLT7IScv4nQy4xjp4g3REUNndKLkbHhgFdpgBQdUNSrXwzrAh8BTFfXvkTI8Uup9mWtbx0W-8-AjVNIz5GCVTfy65bg5" alt="Marcus Vance" class="w-full h-full object-cover" data-stitch-original-src="eb12fb1438b305ab===../../images/avatar_marcus.jpg">
+            <div class="absolute inset-0 bg-gradient-to-t from-midnight-base/80 via-transparent to-transparent pointer-events-none"></div>
+            <button type="button" onclick="pinParticipant(&#39;Marcus Vance&#39;)" aria-label="Pin Marcus Vance" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-midnight-base/70 text-milk-white opacity-0 group-hover:opacity-100 transition-opacity duration-state-change flex items-center justify-center">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">push_pin</span>
+            </button>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-midnight-base/80 font-label text-label-sm text-milk-white">Marcus Vance</span>
+              <span class="w-7 h-7 rounded-full bg-crimson-end/90 flex items-center justify-center text-on-crimson">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">mic_off</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Tile 5: Priya Nair (Raised Hand) -->
+          <article class="participant-tile relative aspect-video rounded-xl overflow-hidden bg-violet-surface border border-royal-purple/25 flex items-center justify-center group" data-name="Priya Nair">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjMT6Ai3ozGbpAdqXLQOLxI0qDOPwqdAq6UuPZeA20QIHh2UYbHO6fyMv0C4M0e-ZOj8Dj5HqkprfHCw-ZN8H0ERs7l3BHS2vGl0Acj1Fkc2Woe2UdWj3Tew97ig9Qdge90m_WbOpZ1eCejwgjiQ6FQD_ljB3ZJXn7R5X5eMPME68k52gTeh5V76Pt9mEeZC2BGMSp1CEQnyngOhW0GWiXwQjKJHDCtX5-x1fFUOli9vuMMpDaOA" alt="Priya Nair" class="w-full h-full object-cover" data-stitch-original-src="2eefa07451646e1a===../../images/avatar_priya.jpg">
+            <div class="absolute inset-0 bg-gradient-to-t from-midnight-base/80 via-transparent to-transparent pointer-events-none"></div>
+            <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-warning text-on-warning font-label text-label-sm flex items-center gap-1">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">front_hand</span>
+              <span>Hand Raised</span>
+            </div>
+            <button type="button" onclick="pinParticipant(&#39;Priya Nair&#39;)" aria-label="Pin Priya Nair" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-midnight-base/70 text-milk-white opacity-0 group-hover:opacity-100 transition-opacity duration-state-change flex items-center justify-center">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">push_pin</span>
+            </button>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-midnight-base/80 font-label text-label-sm text-milk-white">Priya Nair</span>
+              <span class="w-7 h-7 rounded-full bg-midnight-base/80 flex items-center justify-center text-milk-white">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">mic</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- Tile 6: Noah Kim -->
+          <article class="participant-tile relative aspect-video rounded-xl overflow-hidden bg-violet-surface border border-royal-purple/25 flex items-center justify-center group" data-name="Noah Kim">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDHjPrFsKaY4mm_8xddgPzZhY0-pBejcC4YxuLRV8NOH394eH-iyn6MUVDuPy4nQw2BnbLG-tDJhsfJgsokiZ8tjexQzAjojKMoGiJpCEmeX5Ku_IJYbX5QSJErGdbHJfO7OpHuQbSB0NU12UitWOtYNrNKMTlfO349zOojAVRNGyqCe8JLUOIX4hyz-Vx_hNHu4LUFDL9dpLNLRqvhQWydjGEoa5yTtjAZ5B2eSPCxXcQw_fc" alt="Noah Kim" class="w-full h-full object-cover" data-stitch-original-src="c435eb50926dfed7===../../images/avatar_noah.jpg">
+            <div class="absolute inset-0 bg-gradient-to-t from-midnight-base/80 via-transparent to-transparent pointer-events-none"></div>
+            <button type="button" onclick="pinParticipant(&#39;Noah Kim&#39;)" aria-label="Pin Noah Kim" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-midnight-base/70 text-milk-white opacity-0 group-hover:opacity-100 transition-opacity duration-state-change flex items-center justify-center">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">push_pin</span>
+            </button>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-midnight-base/80 font-label text-label-sm text-milk-white">Noah Kim</span>
+              <span class="w-7 h-7 rounded-full bg-crimson-end/90 flex items-center justify-center text-on-crimson">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">mic_off</span>
+              </span>
+            </div>
+          </article>
+
+        </div>
+      </main>
+
+      <!-- Collapsible Side Drawer (Chat & Participants) -->
+      <aside id="sideDrawer" class="hidden lg:flex w-80 xl:w-96 rounded-xl glass-panel flex-col overflow-hidden shrink-0">
+        <!-- Drawer Header & Tabs -->
+        <div class="p-gutter-md border-b border-royal-purple/25 flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-1 p-1 rounded-full bg-violet-surface/90 flex-1">
+            <button id="chatTabBtn" type="button" class="flex-1 py-1.5 rounded-full bg-electric-violet text-on-primary font-label text-label-md transition-colors duration-state-change">Chat</button>
+            <button id="participantsTabBtn" type="button" class="flex-1 py-1.5 rounded-full text-lavender-gray hover:text-milk-white font-label text-label-md transition-colors duration-state-change">Participants (6)</button>
+          </div>
+          <button id="closeDrawerBtn" type="button" aria-label="Close panel" class="w-8 h-8 rounded-full bg-violet-surface-high text-lavender-gray hover:text-milk-white flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Chat Tab Panel -->
+        <div id="chatPanel" class="flex-1 flex flex-col min-h-0">
+          <div id="chatMessages" class="flex-1 overflow-y-auto p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-1 items-start">
+              <div class="flex items-center gap-2">
+                <span class="font-label text-label-sm text-soft-lilac">Liam Brooks</span>
+                <span class="font-body text-label-sm text-lavender-gray tabular-nums">10:21 AM</span>
+              </div>
+              <div class="px-3.5 py-2.5 rounded-lg bg-violet-surface/90 border border-royal-purple/20 text-milk-white font-body text-body-md">
+                Updated the glassmorphic border opacity on the control dock. Thoughts?
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1 items-end">
+              <div class="flex items-center gap-2">
+                <span class="font-body text-label-sm text-lavender-gray tabular-nums">10:22 AM</span>
+                <span class="font-label text-label-sm text-lavender-glow">You</span>
+              </div>
+              <div class="px-3.5 py-2.5 rounded-lg bg-electric-violet text-on-primary font-body text-body-md">
+                Looks super crisp! Let&#39;s check mobile spacing next.
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1 items-start">
+              <div class="flex items-center gap-2">
+                <span class="font-label text-label-sm text-soft-lilac">Priya Nair</span>
+                <span class="font-body text-label-sm text-lavender-gray tabular-nums">10:23 AM</span>
+              </div>
+              <div class="px-3.5 py-2.5 rounded-lg bg-violet-surface/90 border border-royal-purple/20 text-milk-white font-body text-body-md">
+                Sharing my screen right after this slide.
+              </div>
+            </div>
+          </div>
+
+          <form id="chatForm" class="p-gutter-md border-t border-royal-purple/25 flex items-center gap-gutter-sm">
+            <input id="chatInput" type="text" placeholder="Send a message..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-full bg-violet-surface/90 border border-royal-purple/30 text-milk-white placeholder-lavender-gray font-body text-body-md focus:outline-none focus:border-lavender-glow focus-visible:ring-2 focus-visible:ring-lavender-glow">
+            <button type="submit" aria-label="Send message" class="w-10 h-10 rounded-full bg-gradient-to-br from-electric-violet via-electric-violet to-royal-purple text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Participants Tab Panel -->
+        <div id="participantsPanel" hidden class="flex-1 flex flex-col min-h-0 p-gutter-md gap-gutter-md">
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-3 text-lavender-gray text-title-md pointer-events-none" aria-hidden="true">search</span>
+            <input id="participantSearch" type="search" placeholder="Search attendees..." class="w-full pl-9 pr-3 py-2 rounded-full bg-violet-surface/90 border border-royal-purple/30 text-milk-white placeholder-lavender-gray font-body text-body-md focus:outline-none focus:border-lavender-glow focus-visible:ring-2 focus-visible:ring-lavender-glow">
+          </div>
+
+          <ul id="participantsList" class="flex-1 overflow-y-auto flex flex-col gap-gutter-sm">
+            <li class="participant-row flex items-center justify-between p-2 rounded-lg bg-violet-surface/60" data-name="maya chen">
+              <div class="flex items-center gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAAIls1Uk8jqm9rOvTReH_NkkdfxJr63Oox0fBMoezBdz7D1IKWQ6DLC15mXZaSTmToo93y3MXkgCsv6XzKRKjXialyVMP7JgVrMcx75pRBaO7rdjD-gDMPJw3nHpXJu4PvwAcIZgN6ouYW6qFahzeHQk-F2T-oCdIQBE4MJnlrY91qGf1IUYH89jC5-ALSXQfL-C3si-h-WsWqe4GujL0AJ9imWqO-JSVYOjNTOl5Gzz5HYdMP" alt="Maya Chen" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="ee5d56f3584b7b60===../../images/avatar_maya.jpg">
+                <div>
+                  <p class="font-label text-label-md text-milk-white">Maya Chen (You)</p>
+                  <span class="font-label text-label-sm text-lavender-glow">Host</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 text-lavender-gray">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">mic</span>
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">videocam</span>
+              </div>
+            </li>
+
+            <li class="participant-row flex items-center justify-between p-2 rounded-lg bg-violet-surface/60" data-name="liam brooks">
+              <div class="flex items-center gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrC5M36CU5AtVr7e7e8xf5gMKd9VtkgJZ-bvANP5Li9T6aDc0wh51nnfRvRYW2Ah-m3ltg_tXKNvmDFjHK-gVqrdnfrmJU2uXXAvzkp08B1975hUZt3OGO-cHkP3dyroYtAir8ssgaz4ARJlgCmITr5t8ajx0aAVW11T8Ws_hknw2a7tOWEBi01wZpudp3QE2aQEvA_0udk6_yUqbop7Mgh1tfLCaZ04r47XOvFeuq-0M_OzIcM" alt="Liam Brooks" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="e0a3954283c7be62===../../images/avatar_liam.jpg">
+                <div>
+                  <p class="font-label text-label-md text-milk-white">Liam Brooks</p>
+                  <span class="font-label text-label-sm text-success">Speaking</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 text-lavender-gray">
+                <span class="material-symbols-outlined text-body-md text-lavender-glow" aria-hidden="true">mic</span>
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">videocam</span>
+              </div>
+            </li>
+
+            <li class="participant-row flex items-center justify-between p-2 rounded-lg bg-violet-surface/60" data-name="elena rostova">
+              <div class="flex items-center gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCb0XSCyP_sUJpmb5wOCp3PuMoLy-N5VBDfZfkFmtlWSawUuWMdeE0aN0i-fAnrHq4ayMW9Fr-zgQE0wVuQAWOIY10e4fwUN6UXPTxDr3rcg5qKPo362jNsAo8ZCR9HlH5-scUnVDELz0HE7ITF3VbiiTqFjqPS7Tci4LyZRQdqgZjPV-gicfBGVWUpKvbMKKpqxB_PXDV58ECVnX4OxNuMdTdRSm90N3LGOK5FvKGOVf9ITjCHmQ" alt="Elena Rostova" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="9bb9e11bca75c8d9===../../images/avatar_elena.jpg">
+                <p class="font-label text-label-md text-milk-white">Elena Rostova</p>
+              </div>
+              <div class="flex items-center gap-1 text-lavender-gray">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">mic</span>
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">videocam</span>
+              </div>
+            </li>
+
+            <li class="participant-row flex items-center justify-between p-2 rounded-lg bg-violet-surface/60" data-name="marcus vance">
+              <div class="flex items-center gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBb83PLaqT0Ki8PhOhb4L0ZbimctZhHEWxOZSbBSj1dRYpBHJathCZ1QXBkl6LLNtlGrRyeAtnrQiN8Rc4debO8dP_bzl-s-BCvkZeAADvbhc4h0j91kFTUKsbnXSkTGxtKQf3gmvx4yLF_TSR5MzpmaRCPeLT7IScv4nQy4xjp4g3REUNndKLkbHhgFdpgBQdUNSrXwzrAh8BTFfXvkTI8Uup9mWtbx0W-8-AjVNIz5GCVTfy65bg5" alt="Marcus Vance" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="eb12fb1438b305ab===../../images/avatar_marcus.jpg">
+                <p class="font-label text-label-md text-milk-white">Marcus Vance</p>
+              </div>
+              <div class="flex items-center gap-1 text-lavender-gray">
+                <span class="material-symbols-outlined text-body-md text-crimson-end" aria-hidden="true">mic_off</span>
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">videocam</span>
+              </div>
+            </li>
+
+            <li class="participant-row flex items-center justify-between p-2 rounded-lg bg-violet-surface/60" data-name="priya nair">
+              <div class="flex items-center gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjMT6Ai3ozGbpAdqXLQOLxI0qDOPwqdAq6UuPZeA20QIHh2UYbHO6fyMv0C4M0e-ZOj8Dj5HqkprfHCw-ZN8H0ERs7l3BHS2vGl0Acj1Fkc2Woe2UdWj3Tew97ig9Qdge90m_WbOpZ1eCejwgjiQ6FQD_ljB3ZJXn7R5X5eMPME68k52gTeh5V76Pt9mEeZC2BGMSp1CEQnyngOhW0GWiXwQjKJHDCtX5-x1fFUOli9vuMMpDaOA" alt="Priya Nair" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="2eefa07451646e1a===../../images/avatar_priya.jpg">
+                <p class="font-label text-label-md text-milk-white">Priya Nair</p>
+              </div>
+              <div class="flex items-center gap-1 text-lavender-gray">
+                <span class="material-symbols-outlined text-body-md text-warning" aria-hidden="true">front_hand</span>
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">mic</span>
+              </div>
+            </li>
+
+            <li class="participant-row flex items-center justify-between p-2 rounded-lg bg-violet-surface/60" data-name="noah kim">
+              <div class="flex items-center gap-gutter-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDHjPrFsKaY4mm_8xddgPzZhY0-pBejcC4YxuLRV8NOH394eH-iyn6MUVDuPy4nQw2BnbLG-tDJhsfJgsokiZ8tjexQzAjojKMoGiJpCEmeX5Ku_IJYbX5QSJErGdbHJfO7OpHuQbSB0NU12UitWOtYNrNKMTlfO349zOojAVRNGyqCe8JLUOIX4hyz-Vx_hNHu4LUFDL9dpLNLRqvhQWydjGEoa5yTtjAZ5B2eSPCxXcQw_fc" alt="Noah Kim" class="w-8 h-8 rounded-full object-cover" data-stitch-original-src="c435eb50926dfed7===../../images/avatar_noah.jpg">
+                <p class="font-label text-label-md text-milk-white">Noah Kim</p>
+              </div>
+              <div class="flex items-center gap-1 text-lavender-gray">
+                <span class="material-symbols-outlined text-body-md text-crimson-end" aria-hidden="true">mic_off</span>
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">videocam</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Floating Reactions Layer -->
+    <div id="reactionsLayer" class="pointer-events-none fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-48 h-64 overflow-visible"></div>
+
+    <!-- Reactions Popup -->
+    <div id="reactionsPopup" hidden class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 px-3 py-2 rounded-full glass-panel shadow-2xl flex items-center gap-2">
+      <button type="button" onclick="sendReaction(&#39;👏&#39;)" class="w-9 h-9 rounded-full hover:bg-violet-surface-high text-title-lg transition-transform hover:scale-110">👏</button>
+      <button type="button" onclick="sendReaction(&#39;🔥&#39;)" class="w-9 h-9 rounded-full hover:bg-violet-surface-high text-title-lg transition-transform hover:scale-110">🔥</button>
+      <button type="button" onclick="sendReaction(&#39;❤️&#39;)" class="w-9 h-9 rounded-full hover:bg-violet-surface-high text-title-lg transition-transform hover:scale-110">❤️</button>
+      <button type="button" onclick="sendReaction(&#39;👍&#39;)" class="w-9 h-9 rounded-full hover:bg-violet-surface-high text-title-lg transition-transform hover:scale-110">👍</button>
+      <button type="button" onclick="sendReaction(&#39;😂&#39;)" class="w-9 h-9 rounded-full hover:bg-violet-surface-high text-title-lg transition-transform hover:scale-110">😂</button>
+    </div>
+
+    <!-- More Settings Popover -->
+    <div id="settingsPopup" hidden class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 w-72 p-gutter-md rounded-xl glass-panel shadow-2xl flex flex-col gap-gutter-sm">
+      <p class="font-title text-title-md text-milk-white">Meeting Settings</p>
+      <label class="flex flex-col gap-1">
+        <span class="font-label text-label-sm text-soft-lilac">Audio Input</span>
+        <select class="w-full px-2.5 py-1.5 rounded-lg bg-violet-surface border border-royal-purple/30 text-milk-white font-body text-label-md">
+          <option>MacBook Pro Mic</option>
+          <option>AirPods Pro</option>
+        </select>
+      </label>
+      <button id="virtualBgToggleBtn" type="button" class="mt-1 px-3 py-2 rounded-lg bg-violet-surface-high text-soft-lilac font-label text-label-md hover:bg-electric-violet hover:text-on-primary transition-colors">
+        Toggle Virtual Background
+      </button>
+    </div>
+
+    <!-- Floating Bottom Control Dock (Centered Pill) -->
+    <footer class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 max-w-[95vw]">
+      <nav aria-label="Meeting controls" class="px-3 sm:px-4 py-2.5 rounded-full glass-panel shadow-2xl flex items-center gap-1.5 sm:gap-2.5">
+        <button id="dockMicBtn" type="button" aria-label="Toggle microphone" class="w-11 h-11 rounded-full bg-violet-surface-high/90 border border-royal-purple/25 text-milk-white hover:bg-electric-violet/40 flex items-center justify-center transition-colors">
+          <span id="dockMicIcon" class="material-symbols-outlined text-title-md" aria-hidden="true">mic</span>
+        </button>
+
+        <button id="dockCamBtn" type="button" aria-label="Toggle camera" class="w-11 h-11 rounded-full bg-violet-surface-high/90 border border-royal-purple/25 text-milk-white hover:bg-electric-violet/40 flex items-center justify-center transition-colors">
+          <span id="dockCamIcon" class="material-symbols-outlined text-title-md" aria-hidden="true">videocam</span>
+        </button>
+
+        <button id="dockShareBtn" type="button" aria-label="Share screen" class="w-11 h-11 rounded-full bg-violet-surface-high/90 border border-royal-purple/25 text-milk-white hover:bg-electric-violet/40 flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">present_to_all</span>
+        </button>
+
+        <button id="dockHandBtn" type="button" aria-label="Raise hand" class="w-11 h-11 rounded-full bg-violet-surface-high/90 border border-royal-purple/25 text-milk-white hover:bg-electric-violet/40 flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">front_hand</span>
+        </button>
+
+        <button id="dockReactBtn" type="button" aria-label="Send reaction" class="w-11 h-11 rounded-full bg-violet-surface-high/90 border border-royal-purple/25 text-milk-white hover:bg-electric-violet/40 flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">mood</span>
+        </button>
+
+        <button id="dockChatBtn" type="button" aria-label="Toggle chat" class="relative w-11 h-11 rounded-full bg-electric-violet border border-lavender-glow/40 text-on-primary flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
+          <span id="chatUnreadBadge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-lavender-glow text-midnight-base font-label text-label-sm flex items-center justify-center">3</span>
+        </button>
+
+        <button id="dockPeopleBtn" type="button" aria-label="Toggle participants" class="hidden sm:flex w-11 h-11 rounded-full bg-violet-surface-high/90 border border-royal-purple/25 text-milk-white hover:bg-electric-violet/40 items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+        </button>
+
+        <button id="dockMoreBtn" type="button" aria-label="More settings" class="hidden sm:flex w-11 h-11 rounded-full bg-violet-surface-high/90 border border-royal-purple/25 text-milk-white hover:bg-electric-violet/40 items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">more_vert</span>
+        </button>
+
+        <button id="leaveCallBtn" type="button" class="ml-1 px-4 h-11 rounded-full bg-crimson-end text-on-crimson font-label text-label-lg flex items-center gap-1.5 hover:opacity-90 transition-opacity">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">call_end</span>
+          <span class="hidden sm:inline">Leave</span>
+        </button>
+      </nav>
+    </footer>
+
+  </div>
+
+  <script>
+    let seconds = 258;
+    const timerEl = document.getElementById('meetingTimer');
+    setInterval(() => {
+      seconds++;
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      timerEl.textContent = m + ':' + s;
+    }, 1000);
+
+    const sideDrawer = document.getElementById('sideDrawer');
+    const chatPanel = document.getElementById('chatPanel');
+    const participantsPanel = document.getElementById('participantsPanel');
+    const chatTabBtn = document.getElementById('chatTabBtn');
+    const participantsTabBtn = document.getElementById('participantsTabBtn');
+    const reactionsPopup = document.getElementById('reactionsPopup');
+    const settingsPopup = document.getElementById('settingsPopup');
+    const reactionsLayer = document.getElementById('reactionsLayer');
+    const screenShareStage = document.getElementById('screenShareStage');
+    const participantGrid = document.getElementById('participantGrid');
+
+    function openDrawerTab(tab) {
+      sideDrawer.classList.remove('hidden');
+      sideDrawer.classList.add('flex');
+      const isChat = tab === 'chat';
+      chatPanel.hidden = !isChat;
+      participantsPanel.hidden = isChat;
+      chatTabBtn.classList.toggle('bg-electric-violet', isChat);
+      chatTabBtn.classList.toggle('text-on-primary', isChat);
+      chatTabBtn.classList.toggle('text-lavender-gray', !isChat);
+      participantsTabBtn.classList.toggle('bg-electric-violet', !isChat);
+      participantsTabBtn.classList.toggle('text-on-primary', !isChat);
+      participantsTabBtn.classList.toggle('text-lavender-gray', isChat);
+    }
+
+    chatTabBtn.addEventListener('click', () => openDrawerTab('chat'));
+    participantsTabBtn.addEventListener('click', () => openDrawerTab('participants'));
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+      sideDrawer.classList.add('hidden');
+      sideDrawer.classList.remove('flex');
+    });
+    document.getElementById('dockChatBtn').addEventListener('click', () => {
+      if (sideDrawer.classList.contains('hidden')) openDrawerTab('chat');
+      else { sideDrawer.classList.add('hidden'); sideDrawer.classList.remove('flex'); }
+    });
+    document.getElementById('dockPeopleBtn').addEventListener('click', () => openDrawerTab('participants'));
+
+    let micOn = true;
+    let camOn = true;
+    let handRaised = false;
+    let sharing = false;
+    let roomStream = null;
+
+    const dockMicBtn = document.getElementById('dockMicBtn');
+    const dockMicIcon = document.getElementById('dockMicIcon');
+    const roomMyMicIcon = document.getElementById('roomMyMicIcon');
+    const dockCamBtn = document.getElementById('dockCamBtn');
+    const dockCamIcon = document.getElementById('dockCamIcon');
+    const roomLocalVideo = document.getElementById('roomLocalVideo');
+    const roomLocalAvatar = document.getElementById('roomLocalAvatar');
+
+    async function initRoomMedia() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      try {
+        roomStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        roomLocalVideo.srcObject = roomStream;
+        roomLocalVideo.classList.remove('hidden');
+        roomLocalAvatar.classList.add('hidden');
+      } catch (e) {}
+    }
+
+    dockMicBtn.addEventListener('click', () => {
+      micOn = !micOn;
+      dockMicIcon.textContent = micOn ? 'mic' : 'mic_off';
+      roomMyMicIcon.textContent = micOn ? 'mic' : 'mic_off';
+      dockMicBtn.classList.toggle('bg-crimson-end', !micOn);
+      if (roomStream) roomStream.getAudioTracks().forEach(t => { t.enabled = micOn; });
+    });
+
+    dockCamBtn.addEventListener('click', () => {
+      camOn = !camOn;
+      dockCamIcon.textContent = camOn ? 'videocam' : 'videocam_off';
+      dockCamBtn.classList.toggle('bg-crimson-end', !camOn);
+      if (roomStream) {
+        roomStream.getVideoTracks().forEach(t => { t.enabled = camOn; });
+        roomLocalVideo.classList.toggle('hidden', !camOn);
+        roomLocalAvatar.classList.toggle('hidden', camOn);
+      }
+    });
+
+    document.getElementById('dockHandBtn').addEventListener('click', () => {
+      handRaised = !handRaised;
+      document.getElementById('myHandBadge').hidden = !handRaised;
+      document.getElementById('dockHandBtn').classList.toggle('bg-warning', handRaised);
+      document.getElementById('dockHandBtn').classList.toggle('text-on-warning', handRaised);
+    });
+
+    function toggleShare(val) {
+      sharing = val;
+      screenShareStage.hidden = !sharing;
+      document.getElementById('dockShareBtn').classList.toggle('bg-electric-violet', sharing);
+    }
+    document.getElementById('dockShareBtn').addEventListener('click', () => toggleShare(!sharing));
+    document.getElementById('stopShareBtn').addEventListener('click', () => toggleShare(false));
+
+    document.getElementById('dockReactBtn').addEventListener('click', () => {
+      settingsPopup.hidden = true;
+      reactionsPopup.hidden = !reactionsPopup.hidden;
+    });
+    document.getElementById('dockMoreBtn').addEventListener('click', () => {
+      reactionsPopup.hidden = true;
+      settingsPopup.hidden = !settingsPopup.hidden;
+    });
+
+    function sendReaction(emoji) {
+      reactionsPopup.hidden = true;
+      const el = document.createElement('span');
+      el.textContent = emoji;
+      el.className = 'reaction-float absolute bottom-0 text-headline-lg';
+      el.style.left = (20 + Math.random() * 120) + 'px';
+      reactionsLayer.appendChild(el);
+      setTimeout(() => el.remove(), 1850);
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'flex flex-col gap-1 items-end';
+      wrap.innerHTML = '<div class="flex items-center gap-2"><span class="font-body text-label-sm text-lavender-gray tabular-nums">Now</span><span class="font-label text-label-sm text-lavender-glow">You</span></div><div class="px-3.5 py-2.5 rounded-lg bg-electric-violet text-on-primary font-body text-body-md"></div>';
+      wrap.lastChild.textContent = text;
+      const list = document.getElementById('chatMessages');
+      list.appendChild(wrap);
+      list.scrollTop = list.scrollHeight;
+      input.value = '';
+    });
+
+    document.getElementById('participantSearch').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      document.querySelectorAll('.participant-row').forEach(row => {
+        row.hidden = !row.dataset.name.includes(q);
+      });
+    });
+
+    document.getElementById('gridLayoutBtn').addEventListener('click', () => {
+      participantGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md';
+      document.getElementById('gridLayoutBtn').classList.add('bg-electric-violet', 'text-on-primary');
+      document.getElementById('spotlightLayoutBtn').classList.remove('bg-electric-violet', 'text-on-primary');
+    });
+
+    document.getElementById('spotlightLayoutBtn').addEventListener('click', () => {
+      participantGrid.className = 'grid grid-cols-1 gap-gutter-md';
+      document.getElementById('spotlightLayoutBtn').classList.add('bg-electric-violet', 'text-on-primary');
+      document.getElementById('gridLayoutBtn').classList.remove('bg-electric-violet', 'text-on-primary');
+    });
+
+    document.getElementById('copyRoomBtn').addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText('cmax-849-k2m').catch(() => {});
+      }
+      document.getElementById('roomCodeLabel').textContent = 'Copied!';
+      setTimeout(() => { document.getElementById('roomCodeLabel').textContent = 'cmax-849-k2m'; }, 1500);
+    });
+
+    function pinParticipant(name) {
+      document.querySelectorAll('.participant-tile').forEach(tile => {
+        const isTarget = tile.dataset.name === name;
+        tile.classList.toggle('lg:col-span-2', isTarget);
+        tile.classList.toggle('active-speaker-ring', isTarget);
+      });
+    }
+
+    initRoomMedia();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ConvoMax — Pre-Join Lobby</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="52dcd2c54742f929===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-base': '#0D071B',
+        'midnight-elevated': '#140B29',
+        'violet-glass': '#2A1556',
+        'violet-surface': '#1F1634',
+        'violet-surface-high': '#342B4B',
+        'electric-violet': '#7C3AED',
+        'royal-purple': '#A855F7',
+        'lavender-glow': '#C084FC',
+        'soft-lilac': '#E9D5FF',
+        'milk-white': '#F8F7FC',
+        'lavender-gray': '#B8A9D9',
+        'crimson-end': '#E11D48',
+        'on-crimson': '#FFFFFF',
+        'primary': '#7C3AED',
+        'on-primary': '#FFFFFF',
+        'surface': '#0D071B',
+        'surface-container': '#140B29',
+        'surface-container-high': '#1F1634',
+        'on-surface': '#F8F7FC',
+        'on-surface-variant': '#B8A9D9',
+        'outline': '#4B4262',
+        'success': '#34D399',
+        'on-success': '#052E16',
+        'warning': '#FBBF24',
+        'on-warning': '#451A03',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+        'speaker-pulse': '1600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'speaker-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'speaker-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .bg-convomax-canvas {
+      background: radial-gradient(circle at 22% 20%, rgba(124, 58, 237, 0.24), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.16), transparent 50%),
+                  linear-gradient(160deg, #0D071B 0%, #140B29 100%);
+    }
+    .glass-panel {
+      background: rgba(42, 21, 86, 0.45);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+    }
+  </style>
+</head>
+<body class="bg-midnight-base text-milk-white font-body antialiased selection:bg-electric-violet selection:text-on-primary">
+  <div class="min-h-screen bg-convomax-canvas flex flex-col">
+
+    <!-- Minimal Header -->
+    <header class="max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <a href="#lobby" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-glow rounded-lg">
+        <span class="w-9 h-9 rounded-lg bg-gradient-to-br from-electric-violet via-electric-violet to-royal-purple flex items-center justify-center shadow-lg">
+          <svg class="w-5 h-5 text-on-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14v-4z"></path>
+            <rect x="3" y="6" width="12" height="12" rx="3"></rect>
+          </svg>
+        </span>
+        <span class="font-headline text-title-lg text-milk-white tracking-tight">ConvoMax</span>
+      </a>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span class="px-3 py-1.5 rounded-full glass-panel font-label text-label-md text-soft-lilac tabular-nums">
+          Room: cmax-849-k2m
+        </span>
+      </div>
+    </header>
+
+    <!-- Centered Lobby Content -->
+    <main id="lobby" class="flex-1 max-w-6xl w-full mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl py-gutter-lg flex items-center">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+
+        <!-- Centered Large Rounded Video Preview -->
+        <section class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <div class="relative aspect-video w-full rounded-xl overflow-hidden bg-midnight-elevated border border-royal-purple/30 shadow-2xl flex items-center justify-center">
+            <video id="lobbyVideo" autoplay muted playsinline class="w-full h-full object-cover hidden"></video>
+
+            <!-- Avatar Fallback -->
+            <div id="lobbyAvatarFallback" class="flex flex-col items-center justify-center gap-gutter-md p-gutter-lg text-center">
+              <div class="relative">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAAIls1Uk8jqm9rOvTReH_NkkdfxJr63Oox0fBMoezBdz7D1IKWQ6DLC15mXZaSTmToo93y3MXkgCsv6XzKRKjXialyVMP7JgVrMcx75pRBaO7rdjD-gDMPJw3nHpXJu4PvwAcIZgN6ouYW6qFahzeHQk-F2T-oCdIQBE4MJnlrY91qGf1IUYH89jC5-ALSXQfL-C3si-h-WsWqe4GujL0AJ9imWqO-JSVYOjNTOl5Gzz5HYdMP" alt="Maya Chen" class="w-28 h-28 rounded-full object-cover border-2 border-lavender-glow shadow-xl" data-stitch-original-src="ee5d56f3584b7b60===../../images/avatar_maya.jpg">
+                <span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-electric-violet border-2 border-midnight-elevated flex items-center justify-center">
+                  <span class="material-symbols-outlined text-on-primary text-label-md" aria-hidden="true">videocam</span>
+                </span>
+              </div>
+              <p id="lobbyPreviewText" class="font-body text-body-md text-lavender-gray">Camera preview ready</p>
+            </div>
+
+            <!-- Top-left Live Mic Meter -->
+            <div class="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-midnight-base/80 border border-royal-purple/25 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+              <span class="font-label text-label-sm text-milk-white">Audio Active</span>
+              <span class="flex items-end gap-0.5 h-3" aria-hidden="true">
+                <span class="w-0.5 h-1.5 bg-lavender-glow rounded-full"></span>
+                <span class="w-0.5 h-3 bg-lavender-glow rounded-full"></span>
+                <span class="w-0.5 h-2 bg-lavender-glow rounded-full"></span>
+              </span>
+            </div>
+
+            <!-- Overlaid Circular Mic & Camera Toggles -->
+            <div class="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-gutter-md px-4 py-2.5 rounded-full glass-panel shadow-xl">
+              <button id="lobbyMicBtn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle microphone" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-violet-surface-high/90 border border-royal-purple/30 text-milk-white hover:bg-electric-violet transition-colors duration-state-change">
+                <span id="lobbyMicIcon" class="material-symbols-outlined text-title-lg" aria-hidden="true">mic</span>
+              </button>
+
+              <button id="lobbyCamBtn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle camera" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-violet-surface-high/90 border border-royal-purple/30 text-milk-white hover:bg-electric-violet transition-colors duration-state-change">
+                <span id="lobbyCamIcon" class="material-symbols-outlined text-title-lg" aria-hidden="true">videocam</span>
+              </button>
+
+              <button id="lobbyBlurBtn" type="button" aria-label="Toggle background blur" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-violet-surface-high/90 border border-royal-purple/30 text-soft-lilac hover:bg-electric-violet hover:text-on-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">blur_on</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right-side Glassmorphic Setup Panel -->
+        <aside class="lg:col-span-5">
+          <form id="joinLobbyForm" class="glass-panel rounded-xl p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-lg shadow-2xl">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="px-2.5 py-0.5 rounded-full bg-electric-violet/30 border border-lavender-glow/40 text-soft-lilac font-label text-label-sm">4 in room</span>
+                <span class="font-label text-label-sm text-lavender-gray">Design System Critique</span>
+              </div>
+              <h1 class="font-headline text-headline-lg-mobile lg:text-headline-md text-milk-white">Ready to join?</h1>
+              <p class="font-body text-body-md text-lavender-gray">Confirm your display name and audio/video devices before entering.</p>
+            </div>
+
+            <!-- Display Name Input -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-soft-lilac" data-design-text-token="label-md">Display Name</span>
+              <input id="displayNameInput" type="text" value="Maya Chen" placeholder="Enter your name" class="w-full px-gutter-md py-3 rounded-lg bg-violet-surface/85 border border-royal-purple/30 text-milk-white placeholder-lavender-gray font-body text-body-md focus:outline-none focus:border-lavender-glow focus:ring-1 focus:ring-lavender-glow">
+            </label>
+
+            <!-- Device Selectors -->
+            <div class="flex flex-col gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-soft-lilac">Microphone</span>
+                <select class="w-full px-gutter-md py-2.5 rounded-lg bg-violet-surface/85 border border-royal-purple/30 text-milk-white font-body text-body-md focus:outline-none focus:border-lavender-glow focus-visible:ring-2 focus-visible:ring-lavender-glow">
+                  <option>MacBook Pro Microphone (Built-in)</option>
+                  <option>AirPods Pro — Hands-Free</option>
+                  <option>Shure MV7 USB Podcast Mic</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-soft-lilac">Speaker</span>
+                <select class="w-full px-gutter-md py-2.5 rounded-lg bg-violet-surface/85 border border-royal-purple/30 text-milk-white font-body text-body-md focus:outline-none focus:border-lavender-glow focus-visible:ring-2 focus-visible:ring-lavender-glow">
+                  <option>MacBook Pro Speakers</option>
+                  <option>AirPods Pro</option>
+                  <option>Studio Display Audio</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-soft-lilac">Camera</span>
+                <select class="w-full px-gutter-md py-2.5 rounded-lg bg-violet-surface/85 border border-royal-purple/30 text-milk-white font-body text-body-md focus:outline-none focus:border-lavender-glow focus-visible:ring-2 focus-visible:ring-lavender-glow">
+                  <option>FaceTime HD Camera (1080p)</option>
+                  <option>Studio Display Camera (Center Stage)</option>
+                </select>
+              </label>
+            </div>
+
+            <!-- Glowing Join Now CTA -->
+            <button id="joinNowBtn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-full bg-gradient-to-br from-electric-violet via-electric-violet to-royal-purple text-on-primary font-label text-label-lg shadow-xl transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender-glow">
+              <span data-design-text-token="label-lg">Join Now</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </button>
+          </form>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Status Toast -->
+    <div id="lobbyToast" hidden class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-full glass-panel text-milk-white font-label text-label-md shadow-xl flex items-center gap-2">
+      <span class="material-symbols-outlined text-lavender-glow text-title-md" aria-hidden="true">check_circle</span>
+      <span id="lobbyToastText">Joining meeting...</span>
+    </div>
+  </div>
+
+  <script>
+    const lobbyVideo = document.getElementById('lobbyVideo');
+    const lobbyAvatarFallback = document.getElementById('lobbyAvatarFallback');
+    const lobbyPreviewText = document.getElementById('lobbyPreviewText');
+    const lobbyMicBtn = document.getElementById('lobbyMicBtn');
+    const lobbyCamBtn = document.getElementById('lobbyCamBtn');
+    const lobbyBlurBtn = document.getElementById('lobbyBlurBtn');
+    const lobbyMicIcon = document.getElementById('lobbyMicIcon');
+    const lobbyCamIcon = document.getElementById('lobbyCamIcon');
+    const lobbyToast = document.getElementById('lobbyToast');
+    const lobbyToastText = document.getElementById('lobbyToastText');
+
+    let micOn = true;
+    let camOn = true;
+    let blurOn = false;
+    let stream = null;
+
+    async function startLobbyPreview() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        lobbyVideo.srcObject = stream;
+        lobbyVideo.classList.remove('hidden');
+        lobbyAvatarFallback.classList.add('hidden');
+      } catch (e) {
+        lobbyPreviewText.textContent = 'Camera permission denied — avatar active';
+      }
+    }
+
+    lobbyMicBtn.addEventListener('click', () => {
+      micOn = !micOn;
+      lobbyMicIcon.textContent = micOn ? 'mic' : 'mic_off';
+      lobbyMicBtn.classList.toggle('bg-crimson-end', !micOn);
+      lobbyMicBtn.classList.toggle('bg-violet-surface-high/90', micOn);
+      if (stream) stream.getAudioTracks().forEach(t => { t.enabled = micOn; });
+    });
+
+    lobbyCamBtn.addEventListener('click', () => {
+      camOn = !camOn;
+      lobbyCamIcon.textContent = camOn ? 'videocam' : 'videocam_off';
+      lobbyCamBtn.classList.toggle('bg-crimson-end', !camOn);
+      lobbyCamBtn.classList.toggle('bg-violet-surface-high/90', camOn);
+      if (stream) {
+        stream.getVideoTracks().forEach(t => { t.enabled = camOn; });
+        lobbyVideo.classList.toggle('hidden', !camOn);
+        lobbyAvatarFallback.classList.toggle('hidden', camOn);
+      } else {
+        lobbyPreviewText.textContent = camOn ? 'Camera preview ready' : 'Camera is turned off';
+      }
+    });
+
+    lobbyBlurBtn.addEventListener('click', () => {
+      blurOn = !blurOn;
+      lobbyBlurBtn.classList.toggle('bg-electric-violet', blurOn);
+      lobbyVideo.classList.toggle('blur-sm', blurOn);
+    });
+
+    document.getElementById('joinLobbyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('displayNameInput').value.trim() || 'Maya Chen';
+      lobbyToastText.textContent = 'Joining room as ' + name + '...';
+      lobbyToast.hidden = false;
+      setTimeout(() => { lobbyToast.hidden = true; }, 2500);
+    });
+
+    startLobbyPreview();
+  </script>
+
+
+</body></html>

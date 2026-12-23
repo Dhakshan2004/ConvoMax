@@ -1,0 +1,6 @@
+{
+  "name": "ConvoMax",
+  "description": "High-clarity video conferencing application featuring a Pre-Join Lobby with live device preview and an Active Meeting Room with participant grid, spotlight mode, screen sharing, live chat, attendee search, and floating reactions.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
